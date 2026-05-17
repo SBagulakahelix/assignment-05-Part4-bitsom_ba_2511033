@@ -1,0 +1,51 @@
+# AI Solution Design Report: Automated Auto Claims Assessment
+
+## Task 1: Business Domain
+**Domain Selected:** Insurance
+
+## Task 2: Define the Business Problem
+* **Problem:** When a customer gets into a car accident, assessing the vehicle damage to estimate repair costs and approve the insurance claim is a highly manual, time-consuming process. 
+* **Stakeholders:** Policyholders (Customers), Claims Adjusters, and Auto Repair Shops.
+* **Current Traditional Process:** A customer submits photos of their damaged vehicle via email or an app. A human claims adjuster must manually review the photos, cross-reference them with repair cost databases, and manually approve or escalate the claim.
+* **Limitations of Current Process:** It is slow (often taking days to process a simple fender bender), expensive due to the high labor cost of skilled adjusters, and prone to human subjectivity and fatigue.
+
+## Task 3: AI Task Type
+* **Task Type:** Image Classification and Object Detection.
+* **Justification:** The core input is image data (photos of cars). Object detection will locate the specific areas of damage (e.g., bumper, windshield), while Image Classification will categorize the severity of the damage (e.g., "Minor Scratch", "Moderate Dent", "Totaled"). This allows the system to instantly triage claims.
+
+## Task 4: Data Requirement Plan
+* **Data Needed:** Historical images of damaged vehicles matched with their final insurance adjuster assessments.
+* **Data Type:** Unstructured data (RGB Images) and Structured data (Metadata like car make/model, claim severity category).
+* **Input Features:** High-resolution images of vehicles from multiple angles.
+* **Target Variable (Labels):** Bounding boxes around damage (Object Detection) and Severity Class (Minor, Moderate, Severe).
+* **Data Collection Method:** Extract historical claim photos and adjuster reports from the company's internal CRM/Claims database from the past 5 years.
+* **Data Quality Risks:** Low-quality customer photos (blurry, bad lighting, extreme weather, obstructed angles) could severely confuse the model.
+
+## Task 5: Model Recommendation
+* **Recommended Model:** A Convolutional Neural Network (CNN) utilizing Transfer Learning (e.g., ResNet-50 or EfficientNet).
+* **Justification:** CNNs are the industry standard for extracting spatial features (edges, dents, structural changes) from images. Because training a CNN from scratch requires millions of images, using Transfer Learning (a pre-trained model) allows the AI to rely on preexisting visual knowledge and adapt to car damage using only tens of thousands of company-specific images, saving massive amounts of compute time and money.
+
+## Task 6: Evaluation Plan
+* **Technical Metrics:** * *Accuracy* & *F1-Score* (to ensure the model predicts the correct severity).
+  * *Intersection over Union (IoU)* (to ensure it correctly highlights the damaged area).
+* **Business Metrics:** Average processing time per claim (aiming to reduce it from days to minutes) and reduction in adjuster operational costs.
+* **Failure Cases:** The model might misidentify reflections, dirt, or shadows as "damage."
+* **Human-in-the-Loop Validation:** The AI will "auto-approve" only Minor damage claims. Any Moderate/Severe claims, or claims where the AI has low confidence (< 85%), will be automatically routed to a human adjuster for final review.
+
+## Task 7: Responsible AI Considerations
+* **Bias in Data:** The model might perform poorly on older car models or specific paint colors (like black cars that reflect light heavily) if they are underrepresented in the training data.
+* **Incorrect Predictions:** An AI falsely classifying a "Totaled" car as "Minor Damage" could deny a customer the payout they desperately need.
+* **Privacy Concerns:** Customer photos might accidentally capture faces, license plates, or home addresses in the background. The pipeline must blur PII (Personally Identifiable Information) before hitting the model.
+* **Human Oversight:** We must prevent "automation bias," where human adjusters blindly trust the AI's output without doing their own due diligence on escalated claims. 
+
+---
+
+## Task 8: Final Solution Summary
+
+### **Automated Claim Triage Assistant (ACTA)**
+* **Problem:** Manual auto insurance claim assessments are slow, costly, and subject to human bottlenecks.
+* **Proposed AI Solution:** A Computer Vision pipeline that accepts customer-submitted photos, detects vehicle damage, classifies severity, and auto-approves minor claims while routing complex ones to humans.
+* **Required Data:** Tens of thousands of historical, labeled claim images (blurry/low-light images filtered out).
+* **Model Recommendation:** CNN architecture leveraging Transfer Learning (ResNet-50) for fast, highly accurate feature extraction.
+* **Expected Business Impact:** 40% reduction in average claim resolution time, improved customer satisfaction, and optimized adjuster workloads.
+* **Risks & Mitigation:** Risk of AI misdiagnosing damage due to bad lighting; mitigated by a strict "Human-in-the-Loop" policy where the AI only auto-approves low-risk, high-confidence tier claims. PII will be programmatically blurred to ensure privacy compliance.
